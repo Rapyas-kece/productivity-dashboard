@@ -1,0 +1,1930 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>APEX — Productivity & Time Mastery</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --surface: #111111;
+    --surface2: #161616;
+    --surface3: #1c1c1c;
+    --border: #2a2a2a;
+    --border2: #222222;
+    --accent: #e8ff47;
+    --accent2: #ff4757;
+    --accent3: #47b8ff;
+    --accent4: #ff8c47;
+    --text: #f0f0f0;
+    --text2: #888888;
+    --text3: #555555;
+    --green: #4cff91;
+    --purple: #b847ff;
+    --font-display: 'Bebas Neue', sans-serif;
+    --font-mono: 'Space Mono', monospace;
+    --font-body: 'DM Sans', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Noise texture overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+    opacity: 0.025;
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* HEADER */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 32px;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    background: rgba(10,10,10,0.95);
+    backdrop-filter: blur(20px);
+    z-index: 100;
+  }
+
+  .logo {
+    font-family: var(--font-display);
+    font-size: 28px;
+    letter-spacing: 4px;
+    color: var(--accent);
+  }
+
+  .logo span { color: var(--text3); font-size: 12px; font-family: var(--font-mono); letter-spacing: 2px; display: block; margin-top: -4px; }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .live-clock {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--accent);
+    background: rgba(232,255,71,0.08);
+    padding: 6px 14px;
+    border: 1px solid rgba(232,255,71,0.2);
+    border-radius: 4px;
+  }
+
+  .date-display {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text3);
+    text-align: right;
+  }
+
+  /* TABS NAV */
+  .tabs-nav {
+    display: flex;
+    gap: 2px;
+    padding: 12px 32px;
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+    background: var(--surface);
+  }
+
+  .tab-btn {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 1px;
+    color: var(--text3);
+    background: none;
+    border: 1px solid transparent;
+    padding: 7px 16px;
+    cursor: pointer;
+    border-radius: 3px;
+    white-space: nowrap;
+    transition: all 0.15s;
+    text-transform: uppercase;
+  }
+
+  .tab-btn:hover { color: var(--text2); border-color: var(--border); }
+  .tab-btn.active { color: var(--accent); border-color: rgba(232,255,71,0.3); background: rgba(232,255,71,0.06); }
+
+  /* PANELS */
+  .panel { display: none; padding: 24px 32px; animation: fadeIn 0.2s ease; }
+  .panel.active { display: block; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* GRID LAYOUTS */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .grid-asymm { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; }
+
+  /* CARDS */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.06), transparent);
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .card-title {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--text3);
+    text-transform: uppercase;
+  }
+
+  .card-badge {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    padding: 3px 8px;
+    border-radius: 2px;
+    letter-spacing: 1px;
+  }
+
+  .badge-yellow { background: rgba(232,255,71,0.12); color: var(--accent); border: 1px solid rgba(232,255,71,0.2); }
+  .badge-red { background: rgba(255,71,87,0.12); color: var(--accent2); border: 1px solid rgba(255,71,87,0.2); }
+  .badge-blue { background: rgba(71,184,255,0.12); color: var(--accent3); border: 1px solid rgba(71,184,255,0.2); }
+  .badge-green { background: rgba(76,255,145,0.12); color: var(--green); border: 1px solid rgba(76,255,145,0.2); }
+  .badge-orange { background: rgba(255,140,71,0.12); color: var(--accent4); border: 1px solid rgba(255,140,71,0.2); }
+
+  /* ==================== PANEL 1: DAILY OPS ==================== */
+
+  /* One Thing */
+  .one-thing-input {
+    width: 100%;
+    background: var(--surface2);
+    border: 2px solid var(--border);
+    border-radius: 4px;
+    padding: 14px 16px;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 18px;
+    font-weight: 500;
+    outline: none;
+    transition: border-color 0.2s;
+    margin-bottom: 10px;
+  }
+
+  .one-thing-input:focus { border-color: var(--accent); }
+  .one-thing-input::placeholder { color: var(--text3); font-size: 15px; }
+
+  .one-thing-sub {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text3);
+    letter-spacing: 1px;
+  }
+
+  /* Performance Score */
+  .score-ring {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .ring-wrap {
+    position: relative;
+    width: 80px; height: 80px;
+    flex-shrink: 0;
+  }
+
+  .ring-svg { transform: rotate(-90deg); }
+
+  .ring-bg { fill: none; stroke: var(--surface3); stroke-width: 6; }
+  .ring-fill { fill: none; stroke: var(--accent); stroke-width: 6; stroke-linecap: round;
+    stroke-dasharray: 220; stroke-dashoffset: 44; transition: stroke-dashoffset 1s ease; }
+
+  .ring-text {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-size: 22px;
+    color: var(--accent);
+  }
+
+  .score-details { flex: 1; }
+  .score-label { font-size: 13px; color: var(--text2); margin-bottom: 6px; }
+  .score-bar { height: 3px; background: var(--surface3); border-radius: 2px; margin-bottom: 5px; }
+  .score-bar-fill { height: 100%; border-radius: 2px; transition: width 1s ease; }
+
+  /* Energy Tracker */
+  .energy-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .energy-btn {
+    padding: 12px 8px;
+    border-radius: 4px;
+    border: 2px solid var(--border);
+    background: var(--surface2);
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text3);
+    letter-spacing: 1px;
+  }
+
+  .energy-emoji { font-size: 22px; display: block; margin-bottom: 4px; }
+  .energy-btn.selected-high { border-color: var(--green); background: rgba(76,255,145,0.08); color: var(--green); }
+  .energy-btn.selected-med { border-color: var(--accent4); background: rgba(255,140,71,0.08); color: var(--accent4); }
+  .energy-btn.selected-low { border-color: var(--accent2); background: rgba(255,71,87,0.08); color: var(--accent2); }
+  .energy-btn:hover { border-color: var(--text3); }
+
+  /* Pomodoro */
+  .pomo-display {
+    text-align: center;
+    padding: 10px 0;
+  }
+
+  .pomo-time {
+    font-family: var(--font-display);
+    font-size: 72px;
+    color: var(--accent);
+    line-height: 1;
+    letter-spacing: 2px;
+  }
+
+  .pomo-mode {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text3);
+    letter-spacing: 3px;
+    margin-top: 4px;
+  }
+
+  .pomo-controls {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin-top: 14px;
+  }
+
+  .pomo-btn {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 1px;
+    padding: 8px 18px;
+    border-radius: 3px;
+    cursor: pointer;
+    border: none;
+    transition: all 0.15s;
+  }
+
+  .pomo-btn-primary { background: var(--accent); color: #0a0a0a; }
+  .pomo-btn-primary:hover { background: #d4eb3a; }
+  .pomo-btn-secondary { background: var(--surface3); color: var(--text2); border: 1px solid var(--border); }
+  .pomo-btn-secondary:hover { border-color: var(--text3); color: var(--text); }
+
+  .pomo-progress {
+    height: 2px;
+    background: var(--surface3);
+    border-radius: 1px;
+    margin-top: 12px;
+    overflow: hidden;
+  }
+
+  .pomo-progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 1px;
+    transition: width 1s linear;
+  }
+
+  .pomo-count {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text3);
+    text-align: center;
+    margin-top: 6px;
+  }
+
+  /* Priority Tasks */
+  .task-input-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .task-input {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 8px 12px;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .task-input:focus { border-color: var(--text3); }
+  .task-input::placeholder { color: var(--text3); }
+
+  .priority-sel {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 8px 10px;
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    cursor: pointer;
+    outline: none;
+  }
+
+  .add-btn {
+    background: var(--accent);
+    color: #0a0a0a;
+    border: none;
+    border-radius: 3px;
+    padding: 8px 14px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    cursor: pointer;
+    font-weight: 700;
+    transition: background 0.15s;
+  }
+
+  .add-btn:hover { background: #d4eb3a; }
+
+  .task-list { display: flex; flex-direction: column; gap: 6px; max-height: 260px; overflow-y: auto; }
+  .task-list::-webkit-scrollbar { width: 3px; }
+  .task-list::-webkit-scrollbar-track { background: var(--surface2); }
+  .task-list::-webkit-scrollbar-thumb { background: var(--border); }
+
+  .task-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: 4px;
+    border-left: 3px solid transparent;
+    transition: all 0.15s;
+    cursor: pointer;
+  }
+
+  .task-item:hover { border-color: var(--border); }
+  .task-item.p0 { border-left-color: var(--accent2); }
+  .task-item.p1 { border-left-color: var(--accent4); }
+  .task-item.p2 { border-left-color: var(--text3); }
+  .task-item.done { opacity: 0.4; }
+  .task-item.done .task-text { text-decoration: line-through; }
+
+  .task-check { width: 16px; height: 16px; border: 1.5px solid var(--border); border-radius: 3px; flex-shrink: 0; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.15s; }
+  .task-item.done .task-check { background: var(--green); border-color: var(--green); color: #0a0a0a; font-size: 10px; }
+
+  .task-text { flex: 1; font-size: 13px; color: var(--text); }
+  .task-priority-tag { font-family: var(--font-mono); font-size: 9px; letter-spacing: 1px; padding: 2px 6px; border-radius: 2px; }
+
+  .task-del { background: none; border: none; color: var(--text3); cursor: pointer; font-size: 14px; padding: 2px; transition: color 0.15s; }
+  .task-del:hover { color: var(--accent2); }
+
+  /* Time Blocking */
+  .timeblock-list { display: flex; flex-direction: column; gap: 4px; max-height: 300px; overflow-y: auto; }
+  .timeblock-list::-webkit-scrollbar { width: 3px; }
+  .timeblock-list::-webkit-scrollbar-thumb { background: var(--border); }
+
+  .time-slot {
+    display: flex;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .slot-time {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text3);
+    width: 42px;
+    flex-shrink: 0;
+    padding-top: 10px;
+    text-align: right;
+  }
+
+  .slot-block {
+    flex: 1;
+    padding: 8px 12px;
+    border-radius: 3px;
+    border: 1px solid var(--border2);
+    background: var(--surface2);
+    font-size: 12px;
+    color: var(--text2);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .slot-block:hover { border-color: var(--border); color: var(--text); }
+  .slot-block.deep-work { background: rgba(232,255,71,0.06); border-color: rgba(232,255,71,0.2); color: var(--accent); }
+  .slot-block.meeting { background: rgba(71,184,255,0.06); border-color: rgba(71,184,255,0.2); color: var(--accent3); }
+  .slot-block.break { background: rgba(76,255,145,0.06); border-color: rgba(76,255,145,0.2); color: var(--green); }
+  .slot-block.blocked { background: rgba(255,71,87,0.06); border-color: rgba(255,71,87,0.2); color: var(--accent2); }
+
+  .slot-block-input {
+    background: none;
+    border: none;
+    color: inherit;
+    font-family: var(--font-body);
+    font-size: 12px;
+    width: 100%;
+    outline: none;
+  }
+
+  /* Distraction Log */
+  .distraction-input-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .distraction-list { display: flex; flex-direction: column; gap: 5px; max-height: 200px; overflow-y: auto; }
+  .distraction-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: 3px;
+    border-left: 3px solid var(--accent2);
+  }
+
+  .distraction-time { font-family: var(--font-mono); font-size: 9px; color: var(--text3); flex-shrink: 0; }
+  .distraction-text { flex: 1; font-size: 12px; color: var(--text2); }
+  .distraction-del { background: none; border: none; color: var(--text3); cursor: pointer; font-size: 12px; }
+  .distraction-del:hover { color: var(--accent2); }
+
+  /* ==================== PANEL 2: COGNITIVE ==================== */
+
+  .textarea-field {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 14px;
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.6;
+    outline: none;
+    resize: vertical;
+    min-height: 120px;
+    transition: border-color 0.15s;
+  }
+
+  .textarea-field:focus { border-color: var(--text3); }
+  .textarea-field::placeholder { color: var(--text3); }
+
+  .brain-dump-items { margin-top: 12px; display: flex; flex-direction: column; gap: 5px; max-height: 180px; overflow-y: auto; }
+  .brain-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 8px 12px;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: 3px;
+  }
+
+  .brain-item-dot { width: 6px; height: 6px; background: var(--purple); border-radius: 50%; flex-shrink: 0; margin-top: 5px; }
+  .brain-item-text { flex: 1; font-size: 12px; color: var(--text2); }
+  .brain-item-del { background: none; border: none; color: var(--text3); cursor: pointer; font-size: 12px; }
+
+  /* Knowledge Base */
+  .kb-list { display: flex; flex-direction: column; gap: 8px; max-height: 300px; overflow-y: auto; }
+  .kb-item {
+    padding: 12px 14px;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: 4px;
+    cursor: pointer;
+    transition: border-color 0.15s;
+  }
+
+  .kb-item:hover { border-color: var(--border); }
+  .kb-item-title { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 4px; }
+  .kb-item-content { font-family: var(--font-mono); font-size: 11px; color: var(--text3); line-height: 1.5; white-space: pre-wrap; }
+  .kb-item-tag { font-family: var(--font-mono); font-size: 9px; color: var(--accent3); letter-spacing: 1px; margin-top: 6px; }
+
+  .kb-add-form { display: grid; gap: 8px; margin-bottom: 12px; }
+
+  /* Quick Links */
+  .links-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .link-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: 4px;
+    text-decoration: none;
+    transition: all 0.15s;
+    cursor: pointer;
+  }
+
+  .link-item:hover { border-color: var(--border); transform: translateY(-1px); }
+  .link-icon { font-size: 18px; flex-shrink: 0; }
+  .link-name { font-size: 12px; font-weight: 500; color: var(--text); }
+  .link-url { font-family: var(--font-mono); font-size: 9px; color: var(--text3); }
+
+  .link-add-row { display: flex; gap: 8px; margin-bottom: 10px; }
+
+  /* ==================== PANEL 3: SPRINT ==================== */
+
+  /* Kanban */
+  .kanban-board {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    min-height: 300px;
+  }
+
+  .kanban-col {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px;
+    min-height: 200px;
+  }
+
+  .kanban-col-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .kanban-col-title {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: var(--text3);
+    text-transform: uppercase;
+  }
+
+  .kanban-count {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    background: var(--surface3);
+    padding: 2px 6px;
+    border-radius: 2px;
+    color: var(--text3);
+  }
+
+  .kanban-cards { display: flex; flex-direction: column; gap: 6px; min-height: 60px; }
+
+  .kanban-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 10px;
+    cursor: grab;
+    transition: all 0.15s;
+    border-left: 3px solid var(--border);
+  }
+
+  .kanban-card:hover { border-color: var(--text3); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,0.4); }
+  .kanban-card-title { font-size: 12px; font-weight: 500; color: var(--text); margin-bottom: 4px; }
+  .kanban-card-meta { display: flex; align-items: center; justify-content: space-between; }
+  .kanban-card-tag { font-family: var(--font-mono); font-size: 9px; color: var(--text3); }
+  .kanban-add-btn { width: 100%; background: none; border: 1px dashed var(--border); border-radius: 3px; padding: 7px; color: var(--text3); font-family: var(--font-mono); font-size: 10px; cursor: pointer; margin-top: 6px; transition: all 0.15s; }
+  .kanban-add-btn:hover { border-color: var(--text3); color: var(--text2); }
+
+  /* Habit Tracker */
+  .habit-table { width: 100%; border-collapse: collapse; }
+  .habit-table th { font-family: var(--font-mono); font-size: 9px; letter-spacing: 1px; color: var(--text3); padding: 6px 10px; text-align: center; border-bottom: 1px solid var(--border); }
+  .habit-table th:first-child { text-align: left; }
+  .habit-table td { padding: 8px 10px; border-bottom: 1px solid var(--border2); text-align: center; }
+  .habit-table td:first-child { text-align: left; font-size: 12px; color: var(--text2); }
+  .habit-table tr:last-child td { border-bottom: none; }
+
+  .habit-check {
+    width: 22px; height: 22px;
+    border: 1.5px solid var(--border);
+    border-radius: 4px;
+    cursor: pointer;
+    margin: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    transition: all 0.15s;
+    background: var(--surface2);
+  }
+
+  .habit-check.checked { background: var(--green); border-color: var(--green); color: #0a0a0a; }
+  .habit-streak { font-family: var(--font-mono); font-size: 10px; color: var(--accent4); }
+
+  /* Meeting Notes */
+  .meeting-list { display: flex; flex-direction: column; gap: 8px; max-height: 300px; overflow-y: auto; }
+  .meeting-item {
+    padding: 12px 14px;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: 4px;
+    border-left: 3px solid var(--accent3);
+  }
+
+  .meeting-title { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+  .meeting-date { font-family: var(--font-mono); font-size: 10px; color: var(--text3); margin-bottom: 8px; }
+  .meeting-notes { font-size: 12px; color: var(--text2); line-height: 1.5; margin-bottom: 8px; }
+  .meeting-actions { display: flex; flex-wrap: wrap; gap: 4px; }
+  .action-tag {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    padding: 2px 8px;
+    background: rgba(71,184,255,0.1);
+    border: 1px solid rgba(71,184,255,0.2);
+    color: var(--accent3);
+    border-radius: 2px;
+  }
+
+  /* ==================== PANEL 4: ANALYTICS ==================== */
+
+  /* OKR Dashboard */
+  .okr-list { display: flex; flex-direction: column; gap: 14px; }
+  .okr-item {
+    padding: 16px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+  }
+
+  .okr-objective { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 12px; }
+  .okr-kr { margin-bottom: 10px; }
+  .okr-kr-label { display: flex; justify-content: space-between; margin-bottom: 5px; }
+  .okr-kr-name { font-size: 12px; color: var(--text2); }
+  .okr-kr-pct { font-family: var(--font-mono); font-size: 11px; color: var(--accent); }
+
+  .progress-bar {
+    height: 4px;
+    background: var(--surface3);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--accent3), var(--accent));
+    transition: width 1s ease;
+  }
+
+  /* Weekly Retro */
+  .retro-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  .retro-col { background: var(--surface2); border: 1px solid var(--border); border-radius: 4px; padding: 14px; }
+  .retro-col-header { font-family: var(--font-mono); font-size: 10px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  .retro-col.wins .retro-col-header { color: var(--green); }
+  .retro-col.bugs .retro-col-header { color: var(--accent2); }
+  .retro-col.plan .retro-col-header { color: var(--accent3); }
+  .retro-items { display: flex; flex-direction: column; gap: 6px; }
+  .retro-item { font-size: 12px; color: var(--text2); padding: 7px 9px; background: var(--surface3); border-radius: 3px; line-height: 1.4; }
+  .retro-item-del { float: right; background: none; border: none; color: var(--text3); cursor: pointer; font-size: 11px; margin-left: 8px; }
+  .retro-item-del:hover { color: var(--accent2); }
+  .retro-add { display: flex; gap: 6px; margin-top: 8px; }
+  .retro-add input { flex: 1; background: var(--surface3); border: 1px solid var(--border); border-radius: 3px; padding: 6px 8px; color: var(--text); font-size: 11px; outline: none; }
+  .retro-add input::placeholder { color: var(--text3); }
+  .retro-add button { background: var(--surface3); border: 1px solid var(--border); border-radius: 3px; padding: 6px 10px; color: var(--text2); cursor: pointer; font-size: 12px; transition: all 0.15s; }
+  .retro-add button:hover { border-color: var(--text3); color: var(--text); }
+
+  /* Stats Cards */
+  .stat-number { font-family: var(--font-display); font-size: 52px; color: var(--accent); line-height: 1; }
+  .stat-label { font-family: var(--font-mono); font-size: 10px; color: var(--text3); letter-spacing: 2px; text-transform: uppercase; margin-top: 4px; }
+  .stat-change { font-family: var(--font-mono); font-size: 10px; margin-top: 6px; }
+  .stat-up { color: var(--green); }
+  .stat-down { color: var(--accent2); }
+
+  /* Mood/Energy Chart */
+  .energy-chart { display: flex; align-items: flex-end; gap: 6px; height: 80px; margin: 10px 0; }
+  .energy-bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; }
+  .energy-bar-col { flex: 1; width: 100%; display: flex; align-items: flex-end; }
+  .energy-bar-vis { width: 100%; border-radius: 2px 2px 0 0; transition: height 0.5s ease; }
+  .energy-bar-day { font-family: var(--font-mono); font-size: 9px; color: var(--text3); }
+
+  /* Section headers */
+  .section-title {
+    font-family: var(--font-display);
+    font-size: 18px;
+    letter-spacing: 2px;
+    color: var(--text);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* Footer hint */
+  .footer {
+    text-align: center;
+    padding: 20px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text3);
+    letter-spacing: 1px;
+    border-top: 1px solid var(--border2);
+    margin-top: 16px;
+  }
+
+  /* Scrollbar global */
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track { background: var(--surface); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    .grid-2, .grid-3, .grid-4, .grid-asymm { grid-template-columns: 1fr; }
+    .kanban-board { grid-template-columns: 1fr 1fr; }
+    .retro-grid { grid-template-columns: 1fr; }
+  }
+
+  /* Tooltip */
+  [data-tip] { position: relative; }
+  [data-tip]::after {
+    content: attr(data-tip);
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--surface3);
+    border: 1px solid var(--border);
+    color: var(--text2);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    padding: 4px 8px;
+    border-radius: 3px;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.15s;
+    z-index: 50;
+  }
+  [data-tip]:hover::after { opacity: 1; }
+
+  /* Kanban drop highlight */
+  .kanban-col.drag-over { border-color: var(--accent); background: rgba(232,255,71,0.04); }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo">APEX<span>// PRODUCTIVITY OS v1.0</span></div>
+  </div>
+  <div class="header-right">
+    <div class="date-display" id="dateDisplay"></div>
+    <div class="live-clock" id="liveClock">00:00:00</div>
+  </div>
+</header>
+
+<nav class="tabs-nav">
+  <button class="tab-btn active" onclick="switchTab('daily')">⬛ Daily Ops</button>
+  <button class="tab-btn" onclick="switchTab('cognitive')">🧠 Cognitive</button>
+  <button class="tab-btn" onclick="switchTab('sprint')">📋 Sprint</button>
+  <button class="tab-btn" onclick="switchTab('analytics')">📈 Analytics</button>
+</nav>
+
+<!-- ==================== TAB 1: DAILY OPS ==================== -->
+<div id="tab-daily" class="panel active">
+
+  <div class="grid-2" style="margin-bottom:16px">
+
+    <!-- One Thing -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">🎯 Daily Intention — The One Thing</span>
+        <span class="card-badge badge-yellow">CRITICAL</span>
+      </div>
+      <input type="text" class="one-thing-input" id="oneThing" placeholder="Apa satu hal paling penting hari ini?" />
+      <div class="one-thing-sub">// Jika ini selesai, hari ini sukses. Fokus di sini dulu.</div>
+    </div>
+
+    <!-- Energy & Mood -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">⚡ Energy & Mood Tracker</span>
+        <span class="card-badge badge-green" id="energyBadge">— SELECT —</span>
+      </div>
+      <div class="energy-grid">
+        <button class="energy-btn" onclick="setEnergy('high', this)">
+          <span class="energy-emoji">🔥</span>HIGH
+        </button>
+        <button class="energy-btn" onclick="setEnergy('med', this)">
+          <span class="energy-emoji">⚡</span>MEDIUM
+        </button>
+        <button class="energy-btn" onclick="setEnergy('low', this)">
+          <span class="energy-emoji">🌙</span>LOW
+        </button>
+      </div>
+      <div style="margin-top:10px; font-family:var(--font-mono); font-size:10px; color:var(--text3)" id="energyAdvice">// Set energy level untuk rekomendasi jadwal Deep Work</div>
+    </div>
+  </div>
+
+  <div class="grid-asymm" style="margin-bottom:16px">
+
+    <!-- Pomodoro -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">🍅 Pomodoro Timer & Focus Mode</span>
+        <span class="card-badge badge-red" id="pomoBadge">IDLE</span>
+      </div>
+      <div class="pomo-display">
+        <div class="pomo-time" id="pomoDisplay">25:00</div>
+        <div class="pomo-mode" id="pomoMode">// DEEP WORK SESSION</div>
+      </div>
+      <div class="pomo-progress"><div class="pomo-progress-fill" id="pomoProgressFill" style="width:100%"></div></div>
+      <div class="pomo-count" id="pomoCount">Sessions today: 0 | Next break: SHORT</div>
+      <div class="pomo-controls">
+        <button class="pomo-btn pomo-btn-primary" onclick="togglePomo()">▶ START</button>
+        <button class="pomo-btn pomo-btn-secondary" onclick="resetPomo()">↺ RESET</button>
+        <button class="pomo-btn pomo-btn-secondary" onclick="skipPomo()">⏭ SKIP</button>
+        <button class="pomo-btn pomo-btn-secondary" id="pomoMusicBtn" onclick="toggleMusic()">♪ LOFI</button>
+      </div>
+      <div style="margin-top:10px; font-family:var(--font-mono); font-size:9px; color:var(--text3); text-align:center">
+        🎵 <span id="musicStatus">Music: OFF — klik LOFI untuk aktifkan</span>
+      </div>
+    </div>
+
+    <!-- Daily Performance Score -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">📊 Performance Score</span>
+        <span class="card-badge badge-yellow">LIVE</span>
+      </div>
+      <div class="score-ring">
+        <div class="ring-wrap">
+          <svg class="ring-svg" width="80" height="80" viewBox="0 0 80 80">
+            <circle class="ring-bg" cx="40" cy="40" r="35"/>
+            <circle class="ring-fill" id="scoreRing" cx="40" cy="40" r="35"/>
+          </svg>
+          <div class="ring-text" id="scoreText">80%</div>
+        </div>
+        <div class="score-details">
+          <div class="score-label" style="font-size:11px; margin-bottom:8px; color:var(--text3)">Kategori Kinerja:</div>
+          <div style="font-size:11px; color:var(--text3); margin-bottom:4px">Task Selesai</div>
+          <div class="score-bar"><div class="score-bar-fill" id="barTasks" style="width:75%; background:var(--accent)"></div></div>
+          <div style="font-size:11px; color:var(--text3); margin-bottom:4px">Pomodoro</div>
+          <div class="score-bar"><div class="score-bar-fill" id="barPomo" style="width:40%; background:var(--accent3)"></div></div>
+          <div style="font-size:11px; color:var(--text3); margin-bottom:4px">Fokus Waktu</div>
+          <div class="score-bar"><div class="score-bar-fill" id="barFocus" style="width:90%; background:var(--green)"></div></div>
+        </div>
+      </div>
+      <div style="margin-top:12px; display:flex; gap:8px; align-items:center">
+        <input type="range" min="0" max="100" value="80" style="flex:1; accent-color:var(--accent)" oninput="updateScore(this.value)">
+        <span style="font-family:var(--font-mono); font-size:11px; color:var(--accent)" id="scoreRangeVal">80</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2" style="margin-bottom:16px">
+
+    <!-- Priority Task Matrix -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">✅ Priority Task Matrix</span>
+        <div style="display:flex; gap:6px">
+          <span class="card-badge badge-red">P0</span>
+          <span class="card-badge badge-orange">P1</span>
+          <span class="card-badge" style="background:rgba(255,255,255,0.04); color:var(--text3); border:1px solid var(--border)">P2</span>
+        </div>
+      </div>
+      <div class="task-input-row">
+        <input type="text" class="task-input" id="taskInput" placeholder="Tambah task baru..." onkeypress="if(event.key==='Enter') addTask()">
+        <select class="priority-sel" id="taskPriority">
+          <option value="p0">🔴 P0</option>
+          <option value="p1" selected>🟠 P1</option>
+          <option value="p2">⚪ P2</option>
+        </select>
+        <button class="add-btn" onclick="addTask()">+ ADD</button>
+      </div>
+      <div class="task-list" id="taskList"></div>
+    </div>
+
+    <!-- Distraction Log -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">🐛 Distraction Log — Bug Tracker</span>
+        <span class="card-badge badge-red" id="distractCount">0 bugs</span>
+      </div>
+      <div class="distraction-input-row">
+        <input type="text" class="task-input" id="distractInput" placeholder="Apa yang mendistraksi kamu?" onkeypress="if(event.key==='Enter') addDistraction()">
+        <button class="add-btn" onclick="addDistraction()">LOG</button>
+      </div>
+      <div class="distraction-list" id="distractList"></div>
+    </div>
+  </div>
+
+  <!-- Time Blocking -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">🕐 Time-Blocking System — Daily Schedule</span>
+      <div style="display:flex; gap:6px">
+        <span class="card-badge badge-yellow">DEEP WORK</span>
+        <span class="card-badge badge-blue">MEETING</span>
+        <span class="card-badge badge-green">BREAK</span>
+        <span class="card-badge badge-red">BLOCKED</span>
+      </div>
+    </div>
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px">
+      <div class="timeblock-list" id="timeblockAM"></div>
+      <div class="timeblock-list" id="timeblockPM"></div>
+    </div>
+    <div style="margin-top:10px; font-family:var(--font-mono); font-size:10px; color:var(--text3)">
+      // Klik slot untuk isi · Ketik tipe: [dw] deep work · [mt] meeting · [br] break · [bk] blocked
+    </div>
+  </div>
+
+</div>
+
+<!-- ==================== TAB 2: COGNITIVE ==================== -->
+<div id="tab-cognitive" class="panel">
+
+  <div class="grid-asymm" style="margin-bottom:16px">
+
+    <!-- Brain Dump -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">🗑️ Brain Dump — /var/log/brain</span>
+        <span class="card-badge badge-orange">RAM CLEANER</span>
+      </div>
+      <div style="display:flex; gap:8px; margin-bottom:10px">
+        <input type="text" class="task-input" id="brainInput" placeholder="Dump ide, tugas, atau pikiran di sini..." onkeypress="if(event.key==='Enter') addBrain()" style="flex:1">
+        <button class="add-btn" onclick="addBrain()">DUMP</button>
+      </div>
+      <div class="brain-dump-items" id="brainList"></div>
+    </div>
+
+    <!-- Quick Links -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">🔗 Quick Links / Dependencies</span>
+        <span class="card-badge badge-blue">SHORTCUTS</span>
+      </div>
+      <div class="link-add-row">
+        <input type="text" class="task-input" id="linkName" placeholder="Nama" style="width:90px">
+        <input type="text" class="task-input" id="linkUrl" placeholder="URL" style="flex:1">
+        <input type="text" class="task-input" id="linkIcon" placeholder="🔗" style="width:50px">
+        <button class="add-btn" onclick="addLink()">+</button>
+      </div>
+      <div class="links-grid" id="linkList"></div>
+    </div>
+  </div>
+
+  <!-- Knowledge Base -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">📚 Code Snippet / Knowledge Base</span>
+      <span class="card-badge badge-blue">TIL ARCHIVE</span>
+    </div>
+    <div class="kb-add-form">
+      <div style="display:flex; gap:8px">
+        <input type="text" class="task-input" id="kbTitle" placeholder="Judul / topik" style="flex:1">
+        <input type="text" class="task-input" id="kbTag" placeholder="#tag" style="width:100px">
+      </div>
+      <div style="display:flex; gap:8px">
+        <textarea class="textarea-field" id="kbContent" placeholder="Catatan teknis, snippet kode, atau referensi..." style="min-height:70px; flex:1; font-size:11px"></textarea>
+        <button class="add-btn" onclick="addKb()" style="align-self:stretch; padding:0 16px">SAVE</button>
+      </div>
+    </div>
+    <div class="kb-list" id="kbList"></div>
+  </div>
+
+</div>
+
+<!-- ==================== TAB 3: SPRINT ==================== -->
+<div id="tab-sprint" class="panel">
+
+  <!-- Kanban -->
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-header">
+      <span class="card-title">🗃️ Kanban Sprint Board</span>
+      <span class="card-badge badge-yellow">ACTIVE SPRINT</span>
+    </div>
+    <div class="kanban-board" id="kanbanBoard">
+      <div class="kanban-col" id="col-todo" ondragover="event.preventDefault(); this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="dropCard(event,'todo')">
+        <div class="kanban-col-header">
+          <span class="kanban-col-title">📋 TO DO</span>
+          <span class="kanban-count" id="count-todo">0</span>
+        </div>
+        <div class="kanban-cards" id="cards-todo"></div>
+        <button class="kanban-add-btn" onclick="addKanbanCard('todo')">+ Add card</button>
+      </div>
+      <div class="kanban-col" id="col-inprogress" ondragover="event.preventDefault(); this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="dropCard(event,'inprogress')">
+        <div class="kanban-col-header">
+          <span class="kanban-col-title" style="color:var(--accent4)">⚙️ IN PROGRESS</span>
+          <span class="kanban-count" id="count-inprogress">0</span>
+        </div>
+        <div class="kanban-cards" id="cards-inprogress"></div>
+        <button class="kanban-add-btn" onclick="addKanbanCard('inprogress')">+ Add card</button>
+      </div>
+      <div class="kanban-col" id="col-review" ondragover="event.preventDefault(); this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="dropCard(event,'review')">
+        <div class="kanban-col-header">
+          <span class="kanban-col-title" style="color:var(--accent3)">👁️ REVIEW</span>
+          <span class="kanban-count" id="count-review">0</span>
+        </div>
+        <div class="kanban-cards" id="cards-review"></div>
+        <button class="kanban-add-btn" onclick="addKanbanCard('review')">+ Add card</button>
+      </div>
+      <div class="kanban-col" id="col-done" ondragover="event.preventDefault(); this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="dropCard(event,'done')">
+        <div class="kanban-col-header">
+          <span class="kanban-col-title" style="color:var(--green)">✅ DONE</span>
+          <span class="kanban-count" id="count-done">0</span>
+        </div>
+        <div class="kanban-cards" id="cards-done"></div>
+        <button class="kanban-add-btn" onclick="addKanbanCard('done')">+ Add card</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+
+    <!-- Habit Tracker -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">🔄 Habit Tracker — Micro-services</span>
+        <span class="card-badge badge-green">DAILY STREAK</span>
+      </div>
+      <table class="habit-table">
+        <thead>
+          <tr>
+            <th>Habit</th>
+            <th>Sen</th><th>Sel</th><th>Rab</th><th>Kam</th><th>Jum</th><th>Sab</th><th>Min</th>
+            <th>🔥</th>
+          </tr>
+        </thead>
+        <tbody id="habitBody"></tbody>
+      </table>
+    </div>
+
+    <!-- Meeting Notes -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">📝 Meeting Notes & Action Items</span>
+        <span class="card-badge badge-blue">LINKED</span>
+      </div>
+      <div style="display:grid; gap:6px; margin-bottom:10px">
+        <div style="display:flex; gap:8px">
+          <input type="text" class="task-input" id="meetTitle" placeholder="Nama meeting" style="flex:1">
+          <input type="text" class="task-input" id="meetDate" placeholder="Tanggal" style="width:100px">
+        </div>
+        <textarea class="textarea-field" id="meetNotes" placeholder="Ringkasan dan poin penting..." style="min-height:60px; font-size:12px"></textarea>
+        <div style="display:flex; gap:8px">
+          <input type="text" class="task-input" id="meetAction" placeholder="Action item (pisah dengan koma)" style="flex:1">
+          <button class="add-btn" onclick="addMeeting()">SAVE</button>
+        </div>
+      </div>
+      <div class="meeting-list" id="meetingList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== TAB 4: ANALYTICS ==================== -->
+<div id="tab-analytics" class="panel">
+
+  <!-- Stat Overview -->
+  <div class="grid-4" style="margin-bottom:16px">
+    <div class="card">
+      <div class="stat-number" id="statTasks">0</div>
+      <div class="stat-label">Tasks Done Today</div>
+      <div class="stat-change stat-up">↑ +0 dari kemarin</div>
+    </div>
+    <div class="card">
+      <div class="stat-number" id="statPomos">0</div>
+      <div class="stat-label">Pomodoros</div>
+      <div class="stat-change stat-up">↑ Target: 8</div>
+    </div>
+    <div class="card">
+      <div class="stat-number" id="statDistracts">0</div>
+      <div class="stat-label">Distractions</div>
+      <div class="stat-change stat-down" id="distractStat">↑ Kurangi!</div>
+    </div>
+    <div class="card">
+      <div class="stat-number" id="statScore2">80<span style="font-size:28px">%</span></div>
+      <div class="stat-label">Performance Score</div>
+      <div class="stat-change stat-up">↑ Good</div>
+    </div>
+  </div>
+
+  <div class="grid-2" style="margin-bottom:16px">
+
+    <!-- Energy History Chart -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">⚡ Energy History — Week View</span>
+        <span class="card-badge badge-yellow">7 DAYS</span>
+      </div>
+      <div class="energy-chart" id="energyChart"></div>
+      <div style="display:flex; gap:14px; margin-top:6px">
+        <span style="font-family:var(--font-mono); font-size:9px; color:var(--green)">■ HIGH</span>
+        <span style="font-family:var(--font-mono); font-size:9px; color:var(--accent4)">■ MED</span>
+        <span style="font-family:var(--font-mono); font-size:9px; color:var(--accent2)">■ LOW</span>
+      </div>
+    </div>
+
+    <!-- Weekly Retrospective -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">🔁 Weekly Retrospective — Sprint Review</span>
+        <span class="card-badge badge-blue">WEEK #<span id="weekNum">—</span></span>
+      </div>
+      <div class="retro-grid">
+        <div class="retro-col wins">
+          <div class="retro-col-header">🏆 WINS</div>
+          <div class="retro-items" id="retroWins"></div>
+          <div class="retro-add">
+            <input type="text" placeholder="Kemenangan minggu ini..." id="retroWinInput" onkeypress="if(event.key==='Enter') addRetro('wins')">
+            <button onclick="addRetro('wins')">+</button>
+          </div>
+        </div>
+        <div class="retro-col bugs">
+          <div class="retro-col-header">🐛 BUGS</div>
+          <div class="retro-items" id="retroBugs"></div>
+          <div class="retro-add">
+            <input type="text" placeholder="Hambatan..." id="retroBugInput" onkeypress="if(event.key==='Enter') addRetro('bugs')">
+            <button onclick="addRetro('bugs')">+</button>
+          </div>
+        </div>
+        <div class="retro-col plan">
+          <div class="retro-col-header">📅 NEXT SPRINT</div>
+          <div class="retro-items" id="retroPlan"></div>
+          <div class="retro-add">
+            <input type="text" placeholder="Rencana perbaikan..." id="retroPlanInput" onkeypress="if(event.key==='Enter') addRetro('plan')">
+            <button onclick="addRetro('plan')">+</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OKR Dashboard -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">🎯 OKR Dashboard — Objectives & Key Results</span>
+      <span class="card-badge badge-yellow">Q2 2025</span>
+    </div>
+    <div class="okr-list" id="okrList"></div>
+  </div>
+
+</div>
+
+<div class="footer">APEX PRODUCTIVITY OS — DATA STORED LOCALLY · NO CLOUD · NO ADS · JUST FOCUS</div>
+
+<script>
+// ============================================================
+// STATE
+// ============================================================
+const state = {
+  tasks: [],
+  distractions: [],
+  brainItems: [],
+  links: [
+    { name: 'GitHub', url: 'https://github.com', icon: '🐙' },
+    { name: 'Figma', url: 'https://figma.com', icon: '🎨' },
+    { name: 'Google Drive', url: 'https://drive.google.com', icon: '📁' },
+    { name: 'Jira', url: 'https://atlassian.com', icon: '🔵' },
+    { name: 'Notion', url: 'https://notion.so', icon: '📝' },
+    { name: 'Slack', url: 'https://slack.com', icon: '💬' }
+  ],
+  kbItems: [],
+  kanban: { todo: [], inprogress: [], review: [], done: [] },
+  meetings: [],
+  habits: [
+    { name: '🏃 Olahraga 30 menit', checks: [0,0,0,0,0,0,0] },
+    { name: '📖 Baca 10 halaman', checks: [0,0,0,0,0,0,0] },
+    { name: '😴 Tidur 7+ jam', checks: [0,0,0,0,0,0,0] },
+    { name: '💧 Minum 8 gelas air', checks: [0,0,0,0,0,0,0] },
+    { name: '🧘 Meditasi 10 menit', checks: [0,0,0,0,0,0,0] },
+    { name: '✍️ Journaling', checks: [0,0,0,0,0,0,0] }
+  ],
+  retro: { wins: [], bugs: [], plan: [] },
+  okrs: [
+    {
+      objective: '🚀 Meluncurkan produk MVP sebelum akhir Q2',
+      krs: [
+        { name: 'Selesaikan 80% feature backlog', pct: 65 },
+        { name: 'Conduct 5 user testing sessions', pct: 40 },
+        { name: 'Achieve 99.9% uptime di staging', pct: 85 }
+      ]
+    },
+    {
+      objective: '📈 Meningkatkan skill teknis full-stack',
+      krs: [
+        { name: 'Selesaikan 3 online courses', pct: 33 },
+        { name: 'Kontribusi 10 PR ke open source', pct: 50 },
+        { name: 'Bangun 2 side project baru', pct: 50 }
+      ]
+    }
+  ],
+  energyHistory: ['high','med','low','high','high','med','high'],
+  pomoSessions: 0,
+  dragCard: null
+};
+
+// ============================================================
+// CLOCK
+// ============================================================
+function updateClock() {
+  const now = new Date();
+  const h = String(now.getHours()).padStart(2,'0');
+  const m = String(now.getMinutes()).padStart(2,'0');
+  const s = String(now.getSeconds()).padStart(2,'0');
+  document.getElementById('liveClock').textContent = `${h}:${m}:${s}`;
+
+  const days = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+  const months = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Ags','Sep','Okt','Nov','Des'];
+  document.getElementById('dateDisplay').innerHTML =
+    `${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+
+  // Week number
+  const startOfYear = new Date(now.getFullYear(), 0, 1);
+  const wk = Math.ceil((((now - startOfYear) / 86400000) + startOfYear.getDay() + 1) / 7);
+  document.getElementById('weekNum').textContent = wk;
+}
+setInterval(updateClock, 1000); updateClock();
+
+// ============================================================
+// TABS
+// ============================================================
+function switchTab(name) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ============================================================
+// ENERGY
+// ============================================================
+function setEnergy(level, btn) {
+  document.querySelectorAll('.energy-btn').forEach(b => {
+    b.className = 'energy-btn';
+  });
+  btn.classList.add('selected-' + level);
+  const badge = document.getElementById('energyBadge');
+  const advice = document.getElementById('energyAdvice');
+  if (level === 'high') {
+    badge.textContent = '🔥 HIGH'; badge.className = 'card-badge badge-green';
+    advice.textContent = '// Energi tinggi — jadwalkan Deep Work & tasks P0 sekarang!';
+  } else if (level === 'med') {
+    badge.textContent = '⚡ MEDIUM'; badge.className = 'card-badge badge-orange';
+    advice.textContent = '// Energi sedang — fokus ke meetings & P1 tasks.';
+  } else {
+    badge.textContent = '🌙 LOW'; badge.className = 'card-badge badge-red';
+    advice.textContent = '// Energi rendah — admin tasks, reading, atau istirahat dulu.';
+  }
+  // Update history
+  state.energyHistory[6] = level;
+  renderEnergyChart();
+}
+
+// ============================================================
+// POMODORO
+// ============================================================
+let pomoInterval = null;
+let pomoRunning = false;
+let pomoSeconds = 25 * 60;
+let pomoMode = 'work'; // work | short | long
+let pomoTotal = 25 * 60;
+
+function togglePomo() {
+  if (pomoRunning) {
+    clearInterval(pomoInterval);
+    pomoRunning = false;
+    document.querySelector('.pomo-btn-primary').textContent = '▶ RESUME';
+    document.getElementById('pomoBadge').textContent = 'PAUSED';
+  } else {
+    pomoRunning = true;
+    document.querySelector('.pomo-btn-primary').textContent = '⏸ PAUSE';
+    document.getElementById('pomoBadge').textContent = pomoMode === 'work' ? 'DEEP WORK' : 'BREAK';
+    pomoInterval = setInterval(tickPomo, 1000);
+  }
+}
+
+function tickPomo() {
+  pomoSeconds--;
+  if (pomoSeconds <= 0) {
+    clearInterval(pomoInterval); pomoRunning = false;
+    if (pomoMode === 'work') {
+      state.pomoSessions++;
+      document.getElementById('statPomos').textContent = state.pomoSessions;
+      const isLong = state.pomoSessions % 4 === 0;
+      pomoMode = isLong ? 'long' : 'short';
+      pomoTotal = pomoSeconds = isLong ? 15 * 60 : 5 * 60;
+      document.getElementById('pomoMode').textContent = isLong ? '// LONG BREAK — WELL DESERVED!' : '// SHORT BREAK — STRETCH IT';
+    } else {
+      pomoMode = 'work'; pomoTotal = pomoSeconds = 25 * 60;
+      document.getElementById('pomoMode').textContent = '// DEEP WORK SESSION';
+    }
+    document.querySelector('.pomo-btn-primary').textContent = '▶ START';
+    document.getElementById('pomoBadge').textContent = 'IDLE';
+    updatePomoCount();
+  }
+  const m = String(Math.floor(pomoSeconds / 60)).padStart(2,'0');
+  const s = String(pomoSeconds % 60).padStart(2,'0');
+  document.getElementById('pomoDisplay').textContent = `${m}:${s}`;
+  const pct = (pomoSeconds / pomoTotal) * 100;
+  document.getElementById('pomoProgressFill').style.width = pct + '%';
+  updateScoreAuto();
+}
+
+function resetPomo() {
+  clearInterval(pomoInterval); pomoRunning = false;
+  pomoMode = 'work'; pomoTotal = pomoSeconds = 25 * 60;
+  document.getElementById('pomoDisplay').textContent = '25:00';
+  document.getElementById('pomoProgressFill').style.width = '100%';
+  document.getElementById('pomoMode').textContent = '// DEEP WORK SESSION';
+  document.querySelector('.pomo-btn-primary').textContent = '▶ START';
+  document.getElementById('pomoBadge').textContent = 'IDLE';
+}
+
+function skipPomo() {
+  clearInterval(pomoInterval); pomoRunning = false;
+  pomoMode = pomoMode === 'work' ? 'short' : 'work';
+  pomoTotal = pomoSeconds = pomoMode === 'work' ? 25 * 60 : 5 * 60;
+  document.getElementById('pomoDisplay').textContent = pomoMode === 'work' ? '25:00' : '05:00';
+  document.getElementById('pomoProgressFill').style.width = '100%';
+  document.getElementById('pomoMode').textContent = pomoMode === 'work' ? '// DEEP WORK SESSION' : '// SHORT BREAK';
+  document.querySelector('.pomo-btn-primary').textContent = '▶ START';
+  document.getElementById('pomoBadge').textContent = 'IDLE';
+}
+
+function updatePomoCount() {
+  const next = state.pomoSessions % 4 === 3 ? 'LONG' : 'SHORT';
+  document.getElementById('pomoCount').textContent =
+    `Sessions today: ${state.pomoSessions} | Next break: ${next}`;
+}
+
+let musicOpen = false;
+function toggleMusic() {
+  musicOpen = !musicOpen;
+  if (musicOpen) {
+    window.open('https://www.youtube.com/results?search_query=lofi+hip+hop+focus', '_blank');
+    document.getElementById('musicStatus').textContent = 'Music: Tab opened → Lofi Hip Hop 🎵';
+  } else {
+    document.getElementById('musicStatus').textContent = 'Music: OFF — klik LOFI untuk aktifkan';
+  }
+}
+
+// ============================================================
+// SCORE
+// ============================================================
+function updateScore(val) {
+  val = parseInt(val);
+  document.getElementById('scoreText').textContent = val + '%';
+  document.getElementById('scoreRangeVal').textContent = val;
+  document.getElementById('statScore2').innerHTML = val + '<span style="font-size:28px">%</span>';
+  const offset = 220 - (220 * val / 100);
+  document.getElementById('scoreRing').style.strokeDashoffset = offset;
+  const ring = document.getElementById('scoreRing');
+  ring.style.stroke = val >= 80 ? 'var(--accent)' : val >= 50 ? 'var(--accent4)' : 'var(--accent2)';
+}
+
+function updateScoreAuto() {
+  const tasksDone = state.tasks.filter(t => t.done).length;
+  const totalTasks = state.tasks.length || 1;
+  const taskPct = (tasksDone / totalTasks) * 100;
+  const pomoPct = Math.min(state.pomoSessions * 12.5, 100);
+  const focusPct = Math.min(100 - (state.distractions.length * 10), 100);
+  document.getElementById('barTasks').style.width = taskPct + '%';
+  document.getElementById('barPomo').style.width = pomoPct + '%';
+  document.getElementById('barFocus').style.width = Math.max(focusPct, 0) + '%';
+  const score = Math.round((taskPct * 0.5 + pomoPct * 0.3 + Math.max(focusPct,0) * 0.2));
+  document.querySelector('[oninput="updateScore(this.value)"]').value = score;
+  updateScore(score);
+  document.getElementById('statTasks').textContent = tasksDone;
+  document.getElementById('statDistracts').textContent = state.distractions.length;
+}
+
+// ============================================================
+// TASKS
+// ============================================================
+function addTask() {
+  const input = document.getElementById('taskInput');
+  const priority = document.getElementById('taskPriority').value;
+  const text = input.value.trim();
+  if (!text) return;
+  state.tasks.push({ id: Date.now(), text, priority, done: false });
+  input.value = '';
+  renderTasks(); updateScoreAuto();
+}
+
+function toggleTask(id) {
+  const t = state.tasks.find(x => x.id === id);
+  if (t) t.done = !t.done;
+  renderTasks(); updateScoreAuto();
+}
+
+function deleteTask(id) {
+  state.tasks = state.tasks.filter(x => x.id !== id);
+  renderTasks(); updateScoreAuto();
+}
+
+function renderTasks() {
+  const list = document.getElementById('taskList');
+  const labels = { p0: ['🔴 P0/Critical', 'p0'], p1: ['🟠 P1/High', 'p1'], p2: ['⚪ P2/Low', 'p2'] };
+  const sorted = [...state.tasks].sort((a,b) => {
+    const o = { p0:0, p1:1, p2:2 };
+    return o[a.priority] - o[b.priority];
+  });
+  list.innerHTML = sorted.map(t => `
+    <div class="task-item ${t.priority} ${t.done ? 'done' : ''}" onclick="toggleTask(${t.id})">
+      <div class="task-check">${t.done ? '✓' : ''}</div>
+      <span class="task-text">${t.text}</span>
+      <span class="task-priority-tag ${t.priority === 'p0' ? 'badge-red' : t.priority === 'p1' ? 'badge-orange' : ''}" style="${t.priority==='p2'?'color:var(--text3);background:rgba(255,255,255,0.04);border:1px solid var(--border)':''}">${labels[t.priority][0]}</span>
+      <button class="task-del" onclick="event.stopPropagation(); deleteTask(${t.id})">✕</button>
+    </div>
+  `).join('');
+}
+
+// ============================================================
+// DISTRACTIONS
+// ============================================================
+function addDistraction() {
+  const input = document.getElementById('distractInput');
+  const text = input.value.trim();
+  if (!text) return;
+  const now = new Date();
+  const time = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+  state.distractions.push({ id: Date.now(), text, time });
+  input.value = '';
+  renderDistractions(); updateScoreAuto();
+}
+
+function deleteDistraction(id) {
+  state.distractions = state.distractions.filter(x => x.id !== id);
+  renderDistractions(); updateScoreAuto();
+}
+
+function renderDistractions() {
+  const list = document.getElementById('distractList');
+  list.innerHTML = state.distractions.map(d => `
+    <div class="distraction-item">
+      <span class="distraction-time">${d.time}</span>
+      <span class="distraction-text">${d.text}</span>
+      <button class="distraction-del" onclick="deleteDistraction(${d.id})">✕</button>
+    </div>
+  `).join('');
+  document.getElementById('distractCount').textContent = state.distractions.length + ' bugs';
+}
+
+// ============================================================
+// TIME BLOCKING
+// ============================================================
+function initTimeBlocks() {
+  const defaults = {
+    6:'', 7:'[dw] Morning Planning', 8:'[dw] Deep Work Block',
+    9:'[dw] Deep Work Block', 10:'[mt] Standup Meeting', 11:'[dw] Deep Work',
+    12:'[br] Lunch Break', 13:'[br] Rest',
+    14:'[mt] Project Review', 15:'[dw] Deep Work',
+    16:'[mt] Meetings', 17:'[dw] Focus Time',
+    18:'[br] Break', 19:'', 20:'', 21:''
+  };
+
+  const am = document.getElementById('timeblockAM');
+  const pm = document.getElementById('timeblockPM');
+
+  am.innerHTML = '';
+  pm.innerHTML = '';
+
+  for (let h = 6; h <= 21; h++) {
+    const label = h < 12 ? `${h}:00` : h === 12 ? '12:00' : `${h}:00`;
+    const val = defaults[h] || '';
+    const type = val.includes('[dw]') ? 'deep-work' : val.includes('[mt]') ? 'meeting' : val.includes('[br]') ? 'break' : val.includes('[bk]') ? 'blocked' : '';
+
+    const slot = document.createElement('div');
+    slot.className = 'time-slot';
+
+    const now = new Date().getHours();
+    const isNow = h === now;
+
+    slot.innerHTML = `
+      <div class="slot-time" style="${isNow ? 'color:var(--accent)' : ''}">${label}${isNow ? ' ◀' : ''}</div>
+      <div class="slot-block ${type}" onclick="focusSlot(this)" data-h="${h}">
+        <input class="slot-block-input" value="${val.replace(/\[.*?\]\s*/,'')}" placeholder="— empty —" oninput="updateSlotType(this)" onfocus="this.parentElement.style.borderColor='var(--text3)'" onblur="this.parentElement.style.borderColor=''">
+      </div>
+    `;
+
+    if (h <= 12) am.appendChild(slot);
+    else pm.appendChild(slot);
+  }
+}
+
+function focusSlot(el) { el.querySelector('input').focus(); }
+
+function updateSlotType(input) {
+  const val = input.value;
+  const block = input.parentElement;
+  block.className = 'slot-block';
+  if (val.startsWith('[dw]') || val.toLowerCase().includes('deep work')) block.classList.add('deep-work');
+  else if (val.startsWith('[mt]') || val.toLowerCase().includes('meeting')) block.classList.add('meeting');
+  else if (val.startsWith('[br]') || val.toLowerCase().includes('break')) block.classList.add('break');
+  else if (val.startsWith('[bk]') || val.toLowerCase().includes('block')) block.classList.add('blocked');
+}
+
+// ============================================================
+// BRAIN DUMP
+// ============================================================
+function addBrain() {
+  const input = document.getElementById('brainInput');
+  const text = input.value.trim();
+  if (!text) return;
+  state.brainItems.unshift({ id: Date.now(), text });
+  input.value = '';
+  renderBrain();
+}
+
+function deleteBrain(id) {
+  state.brainItems = state.brainItems.filter(x => x.id !== id);
+  renderBrain();
+}
+
+function renderBrain() {
+  const list = document.getElementById('brainList');
+  list.innerHTML = state.brainItems.map(b => `
+    <div class="brain-item">
+      <div class="brain-item-dot"></div>
+      <span class="brain-item-text">${b.text}</span>
+      <button class="brain-item-del" onclick="deleteBrain(${b.id})">✕</button>
+    </div>
+  `).join('');
+}
+
+// ============================================================
+// QUICK LINKS
+// ============================================================
+function addLink() {
+  const name = document.getElementById('linkName').value.trim();
+  const url = document.getElementById('linkUrl').value.trim();
+  const icon = document.getElementById('linkIcon').value.trim() || '🔗';
+  if (!name || !url) return;
+  state.links.push({ name, url: url.startsWith('http') ? url : 'https://' + url, icon });
+  document.getElementById('linkName').value = '';
+  document.getElementById('linkUrl').value = '';
+  document.getElementById('linkIcon').value = '';
+  renderLinks();
+}
+
+function renderLinks() {
+  const list = document.getElementById('linkList');
+  list.innerHTML = state.links.map((l,i) => `
+    <div class="link-item" onclick="window.open('${l.url}','_blank')">
+      <div class="link-icon">${l.icon}</div>
+      <div>
+        <div class="link-name">${l.name}</div>
+        <div class="link-url">${l.url.replace('https://','').split('/')[0]}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ============================================================
+// KNOWLEDGE BASE
+// ============================================================
+function addKb() {
+  const title = document.getElementById('kbTitle').value.trim();
+  const content = document.getElementById('kbContent').value.trim();
+  const tag = document.getElementById('kbTag').value.trim();
+  if (!title || !content) return;
+  state.kbItems.unshift({ id: Date.now(), title, content, tag });
+  document.getElementById('kbTitle').value = '';
+  document.getElementById('kbContent').value = '';
+  document.getElementById('kbTag').value = '';
+  renderKb();
+}
+
+function renderKb() {
+  const list = document.getElementById('kbList');
+  list.innerHTML = state.kbItems.map(k => `
+    <div class="kb-item">
+      <div class="kb-item-title">${k.title}</div>
+      <div class="kb-item-content">${k.content}</div>
+      ${k.tag ? `<div class="kb-item-tag">${k.tag}</div>` : ''}
+    </div>
+  `).join('');
+}
+
+// ============================================================
+// KANBAN
+// ============================================================
+function addKanbanCard(col) {
+  const title = prompt('Nama task / card:');
+  if (!title) return;
+  const tag = prompt('Tag (e.g. #frontend, #backend):') || '#general';
+  state.kanban[col].push({ id: Date.now(), title, tag });
+  renderKanban();
+}
+
+function renderKanban() {
+  const cols = ['todo', 'inprogress', 'review', 'done'];
+  const colColors = { todo: 'var(--text3)', inprogress: 'var(--accent4)', review: 'var(--accent3)', done: 'var(--green)' };
+  cols.forEach(col => {
+    const cards = document.getElementById('cards-' + col);
+    document.getElementById('count-' + col).textContent = state.kanban[col].length;
+    cards.innerHTML = state.kanban[col].map(c => `
+      <div class="kanban-card" draggable="true"
+        ondragstart="state.dragCard={id:${c.id},from:'${col}'}"
+        style="border-left-color:${colColors[col]}">
+        <div class="kanban-card-title">${c.title}</div>
+        <div class="kanban-card-meta">
+          <span class="kanban-card-tag">${c.tag}</span>
+          <button onclick="deleteKanbanCard(${c.id},'${col}')" style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:11px">✕</button>
+        </div>
+      </div>
+    `).join('');
+  });
+}
+
+function deleteKanbanCard(id, col) {
+  state.kanban[col] = state.kanban[col].filter(c => c.id !== id);
+  renderKanban();
+}
+
+function dropCard(event, toCol) {
+  event.preventDefault();
+  document.querySelectorAll('.kanban-col').forEach(c => c.classList.remove('drag-over'));
+  if (!state.dragCard) return;
+  const { id, from } = state.dragCard;
+  const card = state.kanban[from].find(c => c.id === id);
+  if (!card || from === toCol) { state.dragCard = null; return; }
+  state.kanban[from] = state.kanban[from].filter(c => c.id !== id);
+  state.kanban[toCol].push(card);
+  state.dragCard = null;
+  renderKanban();
+}
+
+// ============================================================
+// HABITS
+// ============================================================
+function renderHabits() {
+  const body = document.getElementById('habitBody');
+  body.innerHTML = state.habits.map((h, hi) => {
+    const streak = h.checks.filter(x => x).length;
+    const cells = h.checks.map((c, ci) => `
+      <td>
+        <div class="habit-check ${c ? 'checked' : ''}" onclick="toggleHabit(${hi},${ci})">
+          ${c ? '✓' : ''}
+        </div>
+      </td>
+    `).join('');
+    return `
+      <tr>
+        <td>${h.name}</td>
+        ${cells}
+        <td><span class="habit-streak">${streak}🔥</span></td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function toggleHabit(hi, ci) {
+  state.habits[hi].checks[ci] = state.habits[hi].checks[ci] ? 0 : 1;
+  renderHabits();
+}
+
+// ============================================================
+// MEETINGS
+// ============================================================
+function addMeeting() {
+  const title = document.getElementById('meetTitle').value.trim();
+  const date = document.getElementById('meetDate').value.trim();
+  const notes = document.getElementById('meetNotes').value.trim();
+  const actions = document.getElementById('meetAction').value.trim();
+  if (!title) return;
+  state.meetings.unshift({
+    id: Date.now(), title, date: date || 'Today',
+    notes, actions: actions ? actions.split(',').map(a => a.trim()) : []
+  });
+  document.getElementById('meetTitle').value = '';
+  document.getElementById('meetDate').value = '';
+  document.getElementById('meetNotes').value = '';
+  document.getElementById('meetAction').value = '';
+  renderMeetings();
+}
+
+function renderMeetings() {
+  const list = document.getElementById('meetingList');
+  list.innerHTML = state.meetings.map(m => `
+    <div class="meeting-item">
+      <div class="meeting-title">${m.title}</div>
+      <div class="meeting-date">📅 ${m.date}</div>
+      ${m.notes ? `<div class="meeting-notes">${m.notes}</div>` : ''}
+      ${m.actions.length ? `<div class="meeting-actions">${m.actions.map(a => `<span class="action-tag">⚡ ${a}</span>`).join('')}</div>` : ''}
+    </div>
+  `).join('');
+}
+
+// ============================================================
+// RETRO
+// ============================================================
+function addRetro(type) {
+  const inputId = { wins: 'retroWinInput', bugs: 'retroBugInput', plan: 'retroPlanInput' }[type];
+  const input = document.getElementById(inputId);
+  const text = input.value.trim();
+  if (!text) return;
+  state.retro[type].push({ id: Date.now(), text });
+  input.value = '';
+  renderRetro();
+}
+
+function deleteRetro(type, id) {
+  state.retro[type] = state.retro[type].filter(x => x.id !== id);
+  renderRetro();
+}
+
+function renderRetro() {
+  ['wins', 'bugs', 'plan'].forEach(type => {
+    const el = document.getElementById('retro' + type.charAt(0).toUpperCase() + type.slice(1));
+    el.innerHTML = state.retro[type].map(r => `
+      <div class="retro-item">
+        <button class="retro-item-del" onclick="deleteRetro('${type}',${r.id})">✕</button>
+        ${r.text}
+      </div>
+    `).join('');
+  });
+}
+
+// ============================================================
+// OKR
+// ============================================================
+function renderOKR() {
+  const list = document.getElementById('okrList');
+  list.innerHTML = state.okrs.map(okr => `
+    <div class="okr-item">
+      <div class="okr-objective">${okr.objective}</div>
+      ${okr.krs.map(kr => `
+        <div class="okr-kr">
+          <div class="okr-kr-label">
+            <span class="okr-kr-name">${kr.name}</span>
+            <span class="okr-kr-pct">${kr.pct}%</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" style="width:${kr.pct}%"></div>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `).join('');
+}
+
+// ============================================================
+// ENERGY CHART
+// ============================================================
+function renderEnergyChart() {
+  const chart = document.getElementById('energyChart');
+  const days = ['Sen','Sel','Rab','Kam','Jum','Sab','Min'];
+  const colors = { high: 'var(--green)', med: 'var(--accent4)', low: 'var(--accent2)' };
+  const heights = { high: '80%', med: '55%', low: '30%' };
+  chart.innerHTML = state.energyHistory.map((e, i) => `
+    <div class="energy-bar-wrap">
+      <div class="energy-bar-col">
+        <div class="energy-bar-vis" style="height:${heights[e] || '20%'}; background:${colors[e] || 'var(--text3)'}; opacity:${i===6?1:0.6}"></div>
+      </div>
+      <span class="energy-bar-day" style="${i===6?'color:var(--accent)':''}">${days[i]}</span>
+    </div>
+  `).join('');
+}
+
+// ============================================================
+// SAMPLE DATA
+// ============================================================
+function loadSampleData() {
+  state.tasks = [
+    { id: 1, text: 'Finalize MVP feature list untuk sprint review', priority: 'p0', done: false },
+    { id: 2, text: 'Review PR dari tim backend', priority: 'p1', done: true },
+    { id: 3, text: 'Update dokumentasi API', priority: 'p1', done: false },
+    { id: 4, text: 'Reply email klien', priority: 'p2', done: false },
+    { id: 5, text: 'Research competitor pricing', priority: 'p2', done: false }
+  ];
+  state.distractions = [
+    { id: 1, text: 'Buka Instagram saat coding', time: '09:15' },
+    { id: 2, text: 'Reply WA group yang tidak urgent', time: '10:42' }
+  ];
+  state.brainItems = [
+    { id: 1, text: 'Ide: bikin CLI tool untuk automate deployment' },
+    { id: 2, text: 'Reminder: tanya ke mentor soal arsitektur microservice' },
+    { id: 3, text: 'Cek: apakah Redis bisa dipakai untuk session storage?' }
+  ];
+  state.kbItems = [
+    {
+      id: 1, title: 'Git — Force Push dengan Safety',
+      content: 'git push --force-with-lease\n# Lebih aman dari --force, cek remote changes dulu',
+      tag: '#git #devops'
+    },
+    {
+      id: 2, title: 'CSS — Centering Trick',
+      content: 'display: grid;\nplace-items: center;\n# Paling singkat untuk center semua elemen',
+      tag: '#css #frontend'
+    }
+  ];
+  state.kanban.todo = [
+    { id: 10, title: 'Setup CI/CD pipeline', tag: '#devops' },
+    { id: 11, title: 'Design onboarding flow', tag: '#ux' }
+  ];
+  state.kanban.inprogress = [
+    { id: 12, title: 'Implementasi auth JWT', tag: '#backend' }
+  ];
+  state.kanban.review = [
+    { id: 13, title: 'Refactor user service', tag: '#backend' }
+  ];
+  state.kanban.done = [
+    { id: 14, title: 'Setup database schema', tag: '#backend' },
+    { id: 15, title: 'Landing page design', tag: '#frontend' }
+  ];
+  state.meetings = [
+    {
+      id: 1, title: 'Sprint Planning Q2',
+      date: 'Senin, 9 Jun',
+      notes: 'Diskusi roadmap MVP, target rilis Juli. Tim setuju fokus ke core feature dulu.',
+      actions: ['Buat ticket untuk auth flow', 'Setup staging environment', 'Review desain dengan klien']
+    }
+  ];
+  state.retro.wins = [
+    { id: 1, text: 'Selesaikan 90% backlog sprint ini 🎉' },
+    { id: 2, text: 'Zero bug di production minggu ini 💪' }
+  ];
+  state.retro.bugs = [
+    { id: 1, text: 'Estimasi task sering meleset 2x lipat' },
+    { id: 2, text: 'Terlalu banyak context switching' }
+  ];
+  state.retro.plan = [
+    { id: 1, text: 'Blokir 2 jam pagi untuk Deep Work' },
+    { id: 2, text: 'Daily standup maksimal 15 menit' }
+  ];
+}
+
+// ============================================================
+// INIT
+// ============================================================
+function init() {
+  loadSampleData();
+  renderTasks();
+  renderDistractions();
+  renderBrain();
+  renderLinks();
+  renderKb();
+  renderKanban();
+  renderHabits();
+  renderMeetings();
+  renderRetro();
+  renderOKR();
+  renderEnergyChart();
+  initTimeBlocks();
+  updateScore(80);
+  updateScoreAuto();
+}
+
+init();
+</script>
+</body>
+</html>
